@@ -14,7 +14,7 @@ This intuitive application simplifies audio and video transcription and translat
 - **Direct URL Input:** Transcribe audio from online sources by providing the URL.
 - **Flexible Transcription Options:** 
   - Select the target language.
-  - Choose the Whisper model that best suits your needs.
+  - Use the `BCDV/whisper-choson-medium-lora-v9` Whisper LoRA model.
   - Transcribe or translate with ease.
   - Define your preferred output format.
 - **Advanced Customization:** Fine-tune transcription parameters like FF MDX Kim2, VAD filter, word timestamps, temperature, and beam size.
@@ -23,6 +23,10 @@ This intuitive application simplifies audio and video transcription and translat
 - **Detailed Logging:** Enable logging to monitor the transcription process and troubleshoot any issues.
 
 ## 🚀 Getting Started
+
+The application uses the single fixed model
+[`BCDV/whisper-choson-medium-lora-v9`](https://huggingface.co/BCDV/whisper-choson-medium-lora-v9).
+This is a PEFT LoRA adapter based on `openai/whisper-medium`; legacy model selections are migrated automatically.
 
 ### Prerequisites
 
@@ -57,6 +61,14 @@ This intuitive application simplifies audio and video transcription and translat
 
 > **Important Note:**  
 > The `config.ini` file is **automatically created** when you run `python main.py` for the first time. Once it is created, you can then edit the `exe_path` (or other settings) as needed. Attempting to manually create the `config.ini` file before running the application may lead to errors.
+
+### Windows executable releases
+
+Pushing a version tag such as `v1.0.0` starts the Windows GitHub Actions workflow,
+which builds `Whisper-Transcription-UI.exe` and attaches it to a GitHub Release.
+The executable bundles the GUI and its Python runtime; it does not bundle
+`faster-whisper-xxl.exe` (required for transcription) or `yt-dlp` (required for
+URL downloads). Install these separately, and ensure `yt-dlp` is on `PATH`.
 
 ## 🎬 Usage
 

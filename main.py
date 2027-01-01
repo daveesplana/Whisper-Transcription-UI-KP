@@ -41,9 +41,10 @@ SUPPORTED_LANGUAGES = [
 ]
 
 WHISPER_MODELS = [
-    "base", "base.en", "small", "small.en", "medium", "medium.en",
-    "large", "large-v2", "large-v3", "large-v3-turbo", "distil-large-v2", "distil-large-v3", "distil-large-v3.5"
+    "BCDV/whisper-choson-medium-lora-v9"
 ]
+
+BASE_WHISPER_MODEL = "openai/whisper-medium"
 
 TASK_OPTIONS = ["transcribe", "translate"]
 OUTPUT_FORMAT_OPTIONS = ["txt", "vtt", "srt", "tsv", "json", "all"]
@@ -61,7 +62,7 @@ JAPANESE_STYLE_OPTIONS = ["Disabled", "blend", "kanji", "hiragana", "katakana"]
 
 DEFAULT_VALUES = {
     "language": "Auto Detect",
-    "model": "large-v2",
+    "model": "BCDV/whisper-choson-medium-lora-v9",
     "task": "transcribe",
     "output_dir": "",
     "vad_method": "pyannote_v3",
@@ -91,6 +92,15 @@ class AppConfig:
             self.config['Settings'] = self.default_values
             self.save_config()
 
+        if 'Settings' in self.config:
+            selected_model = self.config['Settings'].get(
+                'model',
+                fallback=self.default_values.get('model', WHISPER_MODELS[0])
+            )
+            if selected_model not in WHISPER_MODELS:
+                self.config['Settings']['model'] = WHISPER_MODELS[0]
+                self.save_config()
+
     def save_config(self, widget_dict=None):
         if widget_dict:
             selected_formats = []
@@ -112,7 +122,7 @@ class AppConfig:
 
             self.config['Settings'] = {
                 'language': widget_dict['language'].currentText(),
-                'model': widget_dict['model'].currentText(),
+                'model': WHISPER_MODELS[0],
                 'task': widget_dict['task'].currentText(),
                 'output_format': output_format_str,
                 'output_dir': widget_dict['output_dir'].text(),
@@ -622,6 +632,10 @@ class MainWindow(QWidget):
         self.widget_dict['language'].addItems(SUPPORTED_LANGUAGES)
         self.widget_dict['model'] = QComboBox()
         self.widget_dict['model'].addItems(WHISPER_MODELS)
+        self.widget_dict['model'].setEnabled(False)
+        self.widget_dict['model'].setToolTip(
+            f"LoRA adapter based on {BASE_WHISPER_MODEL}"
+        )
         self.widget_dict['task'] = QComboBox()
         self.widget_dict['task'].addItems(TASK_OPTIONS)
 
